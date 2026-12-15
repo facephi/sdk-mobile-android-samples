@@ -46,18 +46,15 @@ class MainViewModel : ViewModel() {
                 is SdkResult.Success -> log("INIT SDK OK")
                 is SdkResult.Error -> log("INIT SDK ERROR: ${result.error}")
             }
-
-            /*SDKController.launch(TrackingErrorController {
-                log("Tracking Error: ${it.name}")
-            })*/
         }
     }
 
     fun newOperation(onOperationStarted: () -> Unit) {
         viewModelScope.launch {
             val result = SDKController.newOperation(
-                operationType = SdkData.OPERATION_TYPE,
-                customerId = SdkData.CUSTOMER_ID,
+                encryptionKey = SdkData.ENCRYPTION_KEY,
+                operationId = SdkData.OPERATION_ID,
+                merchantReference = SdkData.MERCHANT_REFERENCE,
             )
             when (result) {
                 is SdkResult.Success -> {
@@ -81,7 +78,8 @@ class MainViewModel : ViewModel() {
                 is SdkResult.Success -> {
                     log("Voice Enroll: OK")
                     if (result.data.audios.isNotEmpty()) {
-                        enrollTokenizedAudios = result.data.tokenizedAudios
+                        enrollTokenizedAudios =
+                            result.data.tokenizedAudios.map { it.data }.toTypedArray()
                         output.invoke(result.data.audios)
                         onResult.invoke(UIComponentResult.OK)
                     }
@@ -107,7 +105,7 @@ class MainViewModel : ViewModel() {
                     log("Voice Auth: OK")
                     Log.d("APP", "Voice Auth OK")
                     if (result.data.tokenizedAudios.isNotEmpty()) {
-                        authTokenizedAudio = result.data.tokenizedAudios.first()
+                        authTokenizedAudio = result.data.tokenizedAudios.first().data
                     }
                     onResult.invoke(UIComponentResult.OK)
 
@@ -148,35 +146,13 @@ class MainViewModel : ViewModel() {
         val verificationController = VerificationsApi(context, SdkData.API_KEY)
 
         viewModelScope.launch {
-            // If Tracking Component is used
-            /*val extraData = when (val result = SDKController.launch(ExtraDataController())) {
-                is SdkResult.Success -> result.data
-                is SdkResult.Error -> {
-                    log("EXTRA_DATA: Error - ${result.error}")
-                    ""
-                }
-            }
-
-            if (extraData.isEmpty()) return@launch
-
-            val operationId = SDKController.launch(GetOperationIdController()).orEmpty()
-
-            if (operationId.isEmpty()) return@launch
-
-            val trackingData = TrackingData(
-                extraData = extraData,
-                operationId = operationId
-            )
-
-             */
-
             // VOICE ENROLL
 
             enrollTokenizedAudios.takeIf { it.isNotEmpty() }?.let { enrollAudios ->
                 val response = verificationController.voiceEnroll(
                     request = VoiceEnrollRequest(
                         audios = enrollAudios,
-                        extraData = ""//extraData
+                        extraData = ""
                     ), baseUrl = SdkData.BASE_URL
                 )
                 log("** voiceEnroll: ${response}\n")
@@ -191,7 +167,7 @@ class MainViewModel : ViewModel() {
                         request = VoiceAuthenticationRequest(
                             audio = tokenizedAudio,
                             template = template,
-                            extraData = ""//extraData
+                            extraData = ""
                         ), baseUrl = SdkData.BASE_URL
                     )
                     log("** voiceAuthentication: ${response}\n")

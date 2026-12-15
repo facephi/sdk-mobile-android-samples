@@ -77,7 +77,6 @@ dependencies {
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15on")
         exclude(group = "org.bouncycastle", module = "jetified-bcprov-jdk15on-1.68")
     }
-    //implementation (libs.facephi.tracking)
 
     // SelphID extractors (required at launch: SelphIDController needs the DocumentExtractor list)
     implementation (libs.facephi.selphid.extractorv1)

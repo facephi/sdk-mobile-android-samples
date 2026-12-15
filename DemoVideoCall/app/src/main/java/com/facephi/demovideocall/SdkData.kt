@@ -1,6 +1,5 @@
 package com.facephi.demovideocall
 
-import com.facephi.core.data.OperationType
 import com.facephi.core.data.SdkApplication
 import com.facephi.sdk.data.EnvironmentLicensingData
 import com.facephi.sdk.data.LicensingOffline
@@ -23,7 +22,14 @@ object SdkData {
     // ************** DATA **************
 
     const val CUSTOMER_ID = "demo_videocall@email.com"
-    val OPERATION_TYPE = OperationType.ONBOARDING
+
+    // Only needed when the MIDAPI license is in integrator mode (both are required).
+    // In synchronous mode leave them as null: MIDAPI generates them.
+    val OPERATION_ID: String? = null
+    val ENCRYPTION_KEY: String? = null
+
+    // Optional: your own reference for the operation
+    val MERCHANT_REFERENCE: String? = null
 
     fun getInitConfiguration(sdkApplication: SdkApplication) = SdkConfigurationData(
         sdkApplication = sdkApplication,
@@ -32,7 +38,6 @@ object SdkData {
         } else {
             LicensingOffline(LICENSE)
         },
-        trackingController = null // or TrackingController()
     )
 
     val videoCallConfiguration = VideoCallConfigurationData(

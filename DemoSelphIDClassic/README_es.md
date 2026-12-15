@@ -9,7 +9,6 @@ Los componentes utilizados son:
 - Core
 - Sdk
 - SelphID
-- Tracking
 
 ## 2. Detalle de la aplicación demo
 
@@ -52,7 +51,6 @@ Las dependencias de las librerías se podrán importar directamente en el gradle
 ```
     implementation (libs.facephi.sdk)
     implementation (libs.facephi.selphid)
-    implementation (libs.facephi.tracking)
 
 ```
 
@@ -88,31 +86,29 @@ viewModelScope.launch {
         
 ```
 
-Para escuchar los errores de tracking:
-```
-SDKController.launch(TrackingErrorController {
-    log("Tracking Error: ${it.name}")
-})
-```
-
 La clase **SdkData** almacena todos los datos necesarios en el SDK. (Apartado 2.2.5)
 
 
 #### 2.2.2 Creación de una operación
 
-Para comenzar una operación de ONBOARDING o AUTHENTICATION se tiene que crear una nueva operación. Para ello se usará la función [SDKController.newOperation] tiene 3 parámetros de entrada:
+Antes de lanzar los componentes hay que crear una operación con la función [SDKController.newOperation]. La operación se crea a través de MIDAPI, por lo que la licencia debe incluir los componentes `com.facephi.midapi_component` y `com.facephi.encryption_component`. Sin MIDAPI devuelve `MIDAPI_NOT_ACTIVE`.
 
-1. operationType: Indica si se va a hacer un proceso de ONBOARDING o de AUTHENTICATION
-2. customerId: Id del usuario si se tiene
-3. steps: Lista de pasos de la operación si se han definido previamente
+Tiene 3 parámetros de entrada, todos opcionales:
+
+1. encryptionKey: Llave de cifrado de la operación. Obligatoria en modo integrador; en modo síncrono la genera MIDAPI
+2. operationId: Id de la operación. Obligatorio en modo integrador; en modo síncrono lo genera MIDAPI
+3. merchantReference: Referencia propia del cliente para la operación
+
+El modo de la licencia se puede consultar con `SDKController.getMidapiMode()` tras inicializar el SDK.
 
 En esta demo el proceso se realiza en un botón del Fragment:
 
 ```
 viewModelScope.launch {
     val result = SDKController.newOperation(
-        operationType = SdkData.OPERATION_TYPE,
-        customerId = SdkData.CUSTOMER_ID,
+        encryptionKey = SdkData.ENCRYPTION_KEY,
+        operationId = SdkData.OPERATION_ID,
+        merchantReference = SdkData.MERCHANT_REFERENCE,
     )
     when (result) {
         is SdkResult.Success -> log("NEW OPERATION: OK")
@@ -163,11 +159,11 @@ val environmentLicensingData: EnvironmentLicensingData = EnvironmentLicensingDat
 const val LICENSE = "...." 
 ```
 
-- Identificador del cliente y tipo de operación que se va a utilizar en la inicialización:
+- Datos de la operación (`OPERATION_ID` y `ENCRYPTION_KEY` solo son necesarios con una licencia MIDAPI en modo integrador; `MERCHANT_REFERENCE` es opcional):
 ```
-const val CUSTOMER_ID = "...." 
-val OPERATION_TYPE = OperationType.ONBOARDING
-
+val OPERATION_ID: String? = null
+val ENCRYPTION_KEY: String? = null
+val MERCHANT_REFERENCE: String? = null
 ```
 
 - Para SelphID el nombre del fichero ZIP de recursos (que estará en la carpeta assets de la aplicación) y los datos de configuración:

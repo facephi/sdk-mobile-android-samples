@@ -43,18 +43,15 @@ class MainViewModel : ViewModel() {
                 is SdkResult.Success -> log("INIT SDK OK")
                 is SdkResult.Error -> log("INIT SDK ERROR: ${result.error}")
             }
-
-            /*SDKController.launch(TrackingErrorController {
-                log("Tracking Error: ${it.name}")
-            })*/
         }
     }
 
     fun newOperation(onOperationStarted: () -> Unit) {
         viewModelScope.launch {
             val result = SDKController.newOperation(
-                operationType = SdkData.OPERATION_TYPE,
-                customerId = SdkData.CUSTOMER_ID,
+                encryptionKey = SdkData.ENCRYPTION_KEY,
+                operationId = SdkData.OPERATION_ID,
+                merchantReference = SdkData.MERCHANT_REFERENCE,
             )
             when (result) {
                 is SdkResult.Success -> {

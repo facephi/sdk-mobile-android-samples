@@ -1,7 +1,6 @@
 package com.facephi.onboarding
 
 import com.facephi.capture_component.data.configuration.FileUploaderConfigurationData
-import com.facephi.core.data.OperationType
 import com.facephi.core.data.SdkApplication
 import com.facephi.sdk.data.EnvironmentLicensingData
 import com.facephi.sdk.data.LicensingOffline
@@ -22,7 +21,6 @@ import com.facephi.selphid_component.data.configuration.SelphIDDocumentType
 import com.facephi.selphid_component.data.configuration.SelphIDExtractionConfiguration
 import com.facephi.selphid_component.data.configuration.SelphIDTimeout
 import com.facephi.selphid_component.data.configuration.SelphIDUIConfiguration
-import com.facephi.tracking_component.TrackingController
 import com.facephi.video_recording_component.data.configuration.VideoRecordingConfigurationData
 
 object SdkData {
@@ -39,8 +37,13 @@ object SdkData {
 
     // ************** DATA **************
 
-    const val CUSTOMER_ID = "demo_onboarding@email.com"
-    val OPERATION_TYPE = OperationType.ONBOARDING
+    // Only needed when the MIDAPI license is in integrator mode (both are required).
+    // In synchronous mode leave them as null: MIDAPI generates them.
+    val OPERATION_ID: String? = null
+    val ENCRYPTION_KEY: String? = null
+
+    // Optional: your own reference for the operation
+    val MERCHANT_REFERENCE: String? = null
 
     // SelphID extractors: defaults match SelphIDExtractorSelectionConfiguration's preferredVendors (V3, V1)
     val selphIdExtractors: List<DocumentExtractor> = listOf(DocumentExtractorV3(), DocumentExtractorV1())
@@ -52,7 +55,6 @@ object SdkData {
         } else {
             LicensingOffline(LICENSE)
         },
-        trackingController = TrackingController() // or null
     )
 
     // VideoRecording DATA

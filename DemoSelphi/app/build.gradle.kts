@@ -69,7 +69,6 @@ dependencies {
     // SDK Facephi
     implementation (libs.facephi.sdk)
     implementation (libs.facephi.selphi)
-    //implementation (libs.facephi.tracking)
 
     implementation(libs.lifecycle.viewmodel.compose)
 }

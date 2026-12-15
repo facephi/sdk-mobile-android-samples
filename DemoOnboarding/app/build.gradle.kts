@@ -70,7 +70,6 @@ dependencies {
     implementation (libs.facephi.sdk)
     implementation (libs.facephi.selphid)
     implementation (libs.facephi.selphi)
-    //implementation (libs.facephi.tracking)
 
     // SelphID extractors (required at launch: SelphIDController needs the DocumentExtractor list)
     implementation (libs.facephi.selphid.extractorv1)

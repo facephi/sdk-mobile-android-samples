@@ -71,7 +71,6 @@ dependencies {
     implementation (libs.facephi.selphid)
     implementation (libs.facephi.selphi)
     implementation (libs.facephi.capture)
-    implementation (libs.facephi.tracking)
     implementation (libs.facephi.videorecording)
 
     // SelphID extractors (required at launch: SelphIDController needs the DocumentExtractor list)

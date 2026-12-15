@@ -1,6 +1,7 @@
 package com.facephi.onboarding
 
 import android.graphics.Bitmap
+import com.facephi.core.data.AssetData
 
 object ImageData {
     fun clear() {
@@ -9,5 +10,5 @@ object ImageData {
     }
 
     var selphiBestImage: Bitmap? = null
-    var selphiBestImageTokenized: String? = null
+    var selphiBestImageTokenized: AssetData? = null
 }

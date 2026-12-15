@@ -36,7 +36,6 @@ ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "k
 # FACEPHI SDK
 facephi-sdk = { module = "com.facephi.androidsdk:sdk", version.ref = "facephiVersion" }
 facephi-voice = { module = "com.facephi.androidsdk:voice_component", version.ref = "facephiVersion" }
-facephi-tracking = { module = "com.facephi.androidsdk:tracking_component", version.ref = "facephiVersion" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "androidGradlePlugin" }

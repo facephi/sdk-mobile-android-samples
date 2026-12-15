@@ -69,5 +69,4 @@ dependencies {
     // SDK Facephi
     implementation (libs.facephi.sdk)
     implementation (libs.facephi.videocall)
-    //implementation (libs.facephi.tracking)
 }

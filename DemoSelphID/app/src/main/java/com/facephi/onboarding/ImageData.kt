@@ -1,6 +1,7 @@
 package com.facephi.onboarding
 
 import android.graphics.Bitmap
+import com.facephi.core.data.AssetData
 
 object ImageData {
     fun clear() {
@@ -13,5 +14,5 @@ object ImageData {
     var documentFace: Bitmap? = null
     var documentFront: Bitmap? = null
     var documentBack: Bitmap? = null
-    var documentTokenFaceImage: String? = null
+    var documentTokenFaceImage: AssetData? = null
 }

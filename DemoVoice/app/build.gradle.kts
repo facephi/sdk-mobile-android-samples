@@ -75,5 +75,4 @@ dependencies {
     // SDK Facephi
     implementation (libs.facephi.sdk)
     implementation (libs.facephi.voice)
-    //implementation (libs.facephi.tracking)
 }

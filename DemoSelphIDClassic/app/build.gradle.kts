@@ -69,6 +69,5 @@ dependencies {
     // SDK Facephi
     implementation (libs.facephi.sdk)
     implementation (libs.facephi.selphid)
-    //implementation (libs.facephi.tracking)
 
 }

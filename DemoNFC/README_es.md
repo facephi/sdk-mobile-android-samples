@@ -97,10 +97,14 @@ val environmentLicensingData: EnvironmentLicensingData = EnvironmentLicensingDat
 const val LICENSE = "...." 
 ```
 
-**Identificador del cliente y operación**
+**Datos de la operación**
+
+La licencia debe incluir `com.facephi.midapi_component` y `com.facephi.encryption_component`.
+`OPERATION_ID` y `ENCRYPTION_KEY` solo son necesarios en modo integrador; `MERCHANT_REFERENCE` es opcional.
 ```
-const val CUSTOMER_ID = "...." 
-val OPERATION_TYPE = OperationType.ONBOARDING
+val OPERATION_ID: String? = null
+val ENCRYPTION_KEY: String? = null
+val MERCHANT_REFERENCE: String? = null
 ```
 
 > IMPORTANTE: el `bundleId` de la aplicación debe coincidir con el solicitado en la licencia.

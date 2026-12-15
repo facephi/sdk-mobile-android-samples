@@ -72,5 +72,4 @@ dependencies {
     // SDK
     implementation (libs.facephi.sdk)
     implementation (libs.facephi.videoid)
-    //implementation (libs.facephi.tracking)
 }

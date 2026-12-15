@@ -1,6 +1,5 @@
 package com.facephi.demonfc
 
-import com.facephi.core.data.OperationType
 import com.facephi.core.data.SdkApplication
 import com.facephi.demonfc.model.DocumentType
 import com.facephi.nfc_component.data.configuration.NfcConfigurationData
@@ -32,8 +31,13 @@ object SdkData {
 
     // ************** DATA **************
 
-    const val CUSTOMER_ID: String = "nfc-demo@email.com"
-    val OPERATION_TYPE = OperationType.ONBOARDING
+    // Only needed when the MIDAPI license is in integrator mode (both are required).
+    // In synchronous mode leave them as null: MIDAPI generates them.
+    val OPERATION_ID: String? = null
+    val ENCRYPTION_KEY: String? = null
+
+    // Optional: your own reference for the operation
+    val MERCHANT_REFERENCE: String? = null
 
     // SelphID extractors: defaults match SelphIDExtractorSelectionConfiguration's preferredVendors (V3, V1)
     val selphIdExtractors: List<DocumentExtractor> = listOf(DocumentExtractorV3(), DocumentExtractorV1())
@@ -45,7 +49,6 @@ object SdkData {
         } else {
             LicensingOffline(LICENSE)
         },
-        trackingController = null // or TrackingController()
     )
 
     fun getSelphIdConfig(docType: DocumentType): SelphIDConfigurationData {
