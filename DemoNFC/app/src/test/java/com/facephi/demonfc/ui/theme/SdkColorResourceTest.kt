@@ -25,19 +25,18 @@ class SdkColorResourceTest {
     }
 
     @Test
-    fun `sdk primary color is configured as theme attribute reference`() {
+    fun `theme primary attribute points to sdk primary color`() {
         val typedValue = TypedValue()
 
-        context.resources.getValue(R.color.sdkPrimaryColor, typedValue, true)
+        context.theme.resolveAttribute(R.attr.demoNfcPrimaryColor, typedValue, true)
 
-        assertEquals(TypedValue.TYPE_ATTRIBUTE, typedValue.type)
-        assertEquals("demoNfcPrimaryColor", context.resources.getResourceEntryName(typedValue.data))
+        assertEquals(R.color.sdkPrimaryColor, typedValue.resourceId)
     }
 
     @Test
-    fun `sdk primary color resolves theme attribute value`() {
+    fun `sdk primary color resolves configured value`() {
         val color = context.resolveSdkColorResource(R.color.sdkPrimaryColor)
 
-        assertEquals(Color(0xFF245BDB), color)
+        assertEquals(Color(0xFF3167FC), color)
     }
 }

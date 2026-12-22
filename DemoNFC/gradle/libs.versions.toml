@@ -17,10 +17,6 @@ androidxTestCoreVersion = "1.7.0"
 # FACEPHI SDK VERSION
 facephiVersion = "4.0.0"
 
-# FACEPHI SELPHID EXTRACTORS (defaults: EXTRACTOR_V3, EXTRACTOR_V1)
-selphidExtractorv1Version = "1.5.1"
-selphidExtractorv3Version = "1.6.0"
-
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityComposeVersion" }
@@ -38,11 +34,8 @@ androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTes
 
 # FACEPHI SDK
 facephi-sdk = { module = "com.facephi.androidsdk:sdk", version.ref = "facephiVersion" }
-facephi-selphid = { module = "com.facephi.androidsdk:selphid_component", version.ref = "facephiVersion" }
 facephi-nfc = { module = "com.facephi.androidsdk:nfc_component", version.ref = "facephiVersion" }
 facephi-disclaimer = { module = "com.facephi.androidsdk:terms_conditions_component", version.ref = "facephiVersion" }
-facephi-selphid-extractorv1 = { module = "com.facephi.selphid.extractorv1:extractorv1", version.ref = "selphidExtractorv1Version" }
-facephi-selphid-extractorv3 = { module = "com.facephi.selphid.extractorv3:extractorv3", version.ref = "selphidExtractorv3Version" }
 
 
 [plugins]

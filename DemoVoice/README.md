@@ -134,6 +134,8 @@ viewModelScope.launch {
 }
 ```
 
+The recorded audios are returned only as MIDAPI tokens, in `result.data.tokenAudios` (`AssetData`); the unencrypted
+audio is no longer available, so the demo cannot play it back.
 
 #### 2.2.4 Log out
 

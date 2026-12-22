@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -154,7 +153,7 @@ fun MainScreen(
             resultValue = selphIdResult,
             onLaunch = { showPreviousTip, showTutorial, showDiagnostic,
                          showDocumentSelector, showResultAfterCapture, documentType, captureMode,
-                         generateRawImages, maxAttempts
+                         maxAttempts
                 ->
                 viewModel.launchSelphId(
                     showTutorial = showTutorial,
@@ -164,7 +163,6 @@ fun MainScreen(
                     showResultAfterCapture = showResultAfterCapture,
                     documentType = documentType,
                     captureMode = captureMode,
-                    generateRawImages = generateRawImages,
                     maxAttempts = maxAttempts,
                 ){
                     selphIdResult = it
@@ -203,50 +201,6 @@ fun MainScreen(
                     .padding(start = 16.dp, end = 16.dp),
                 text = logs.value,
                 color = sdkColorResource(R.color.sdkBodyTextColor),
-            )
-        }
-
-        ImageData.selphiBestImage?.let {
-            Image(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .height(150.dp),
-                bitmap = it.asImageBitmap(),
-                contentDescription = "Selphi Face",
-                contentScale = ContentScale.Fit,
-            )
-        }
-
-        ImageData.documentFace?.let {
-            Image(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .height(150.dp),
-                bitmap = it.asImageBitmap(),
-                contentDescription = "Document face Face",
-                contentScale = ContentScale.Fit,
-            )
-        }
-
-        ImageData.documentFront?.let {
-            Image(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .height(150.dp),
-                bitmap = it.asImageBitmap(),
-                contentDescription = "Document front",
-                contentScale = ContentScale.Fit,
-            )
-        }
-
-        ImageData.documentBack?.let {
-            Image(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .height(150.dp),
-                bitmap = it.asImageBitmap(),
-                contentDescription = "Document back",
-                contentScale = ContentScale.Fit,
             )
         }
     }

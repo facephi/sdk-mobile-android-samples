@@ -164,10 +164,12 @@ val ENCRYPTION_KEY: String? = null
 val MERCHANT_REFERENCE: String? = null
 ```
 
-- Since SDK 4.0.0, `SelphiConfigurationData` is grouped in blocks (`facialConfiguration`,
-  `extractionConfiguration`, `qrConfiguration`...) instead of a flat list of fields. It no longer
+- Since SDK 4.0.0, `SelphiConfigurationData` is grouped in blocks (`uiConfiguration`,
+  `extractionConfiguration`, `iadConfiguration`...) instead of a flat list of fields. It no longer
   uses a resources ZIP: visual customization is done through the SDK's general personalization
   system.
+- The Selphi result no longer includes unencrypted images: the captures are returned only as MIDAPI tokens
+  (`AssetData`): `tokenBestImage`, `tokenTemplateRaw` and `tokenIad`. The demo logs which ones were received.
 
 - In the case of using the verification services (liveness and matching), the call to the service must be entered
 

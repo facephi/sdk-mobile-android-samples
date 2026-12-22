@@ -132,6 +132,8 @@ viewModelScope.launch {
 }
 ```
 
+Los audios grabados se devuelven solo como tokens de MIDAPI, en `result.data.tokenAudios` (`AssetData`); el audio sin
+cifrar ya no está disponible, por lo que la demo no puede reproducirlo.
 
 #### 2.2.3 Cierre de sesión
 

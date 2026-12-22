@@ -1,5 +1,8 @@
 package com.facephi.demonfc.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -159,4 +162,11 @@ fun DataScreen(
         )
     }
 
+}
+
+fun copyToClipboard(context: Context, text: String) {
+    val clipboardManager =
+        context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val clip = ClipData.newPlainText("logs", text)
+    clipboardManager.setPrimaryClip(clip)
 }

@@ -20,7 +20,6 @@
     <string name="onboarding_title_file_uploader">File Uploader</string>
     <string name="onboarding_desc_file_uploader">Subida de ficheros (cámara o galería)</string>
     <string name="onboarding_max_file_uploader">Max. documentos a capturar</string>
-    <string name="onboarding_launch_template">Lanzar generación plantilla</string>
     <string name="onboarding_show_previous_tip">Pantalla previa</string>
     <string name="onboarding_show_tutorial">Tutorial</string>
     <string name="onboarding_allow_gallery">Habilitar galería</string>

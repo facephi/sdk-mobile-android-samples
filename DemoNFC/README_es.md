@@ -8,24 +8,18 @@ Aplicación demo para validar un flujo de onboarding con el SDK de Facephi.
 - Core
 - SDK
 - NFC
-- SelphID
 
 **Qué permite**
-- Captura de datos del documento con SelphID (MRZ)
-- Lectura del chip NFC con datos capturados o manuales
+- Lectura del chip NFC con los datos del documento introducidos a mano
 
-Desde el SDK 4.0.0, la configuración de SelphID se organiza en bloques (`uiConfiguration`,
-`extractionConfiguration`...) en vez de una lista plana de campos, y `SelphIDController` necesita
-una lista de implementaciones `DocumentExtractor` (`extractorv1`/`extractorv3` en esta demo). Ambos
-flujos de esta demo (y el propio NFC) también aceptan un `maxAttempts` opcional para los reintentos
-tras un timeout.
+Desde el SDK 4.0.0, el resultado de SelphID devuelve los datos del OCR solo como token (`tokenOcr`), por lo que ya no
+se pueden usar en la aplicación para iniciar la lectura NFC. Por eso esta demo pide los datos a mano. NFC también
+acepta un `maxAttempts` opcional para los reintentos tras un timeout.
 
 ## Flujo de la aplicación
 
 1. **Términos y condiciones**: se muestra una pantalla con los términos de uso. Es necesario deslizar hasta el final para habilitar el botón **Aceptar** y continuar.
-2. **Pantalla principal con tabs**:
-   - **SelphID + NFC**: primero se capturan los datos del documento con la cámara leyendo el MRZ; con esos datos se realiza la lectura del chip NFC. En la configuración de SelphID se puede cambiar el país del documento a leer.
-   - **NFC**: permite introducir manualmente los datos necesarios para la lectura del chip NFC.
+2. **Pantalla principal**: permite introducir manualmente los datos necesarios (número de soporte, fecha de nacimiento y fecha de caducidad) para la lectura del chip NFC.
 
 ## Configuración
 
@@ -60,15 +54,10 @@ artifactory.token=TUS_CREDENCIALES_TOKEN
 
 ```
 implementation (libs.facephi.sdk)
-implementation (libs.facephi.selphid)
 implementation (libs.facephi.nfc){
     exclude group : "org.bouncycastle", module : "bcprov-jdk15on"
     exclude group : "org.bouncycastle", module : "jetified-bcprov-jdk15on-1.68"
 }
-
-// SelphID necesita una lista de extractores de documento (el SDK los distribuye como artefactos separados)
-implementation (libs.facephi.selphid.extractorv1)
-implementation (libs.facephi.selphid.extractorv3)
 ```
 
 Para el componente NFC añade:

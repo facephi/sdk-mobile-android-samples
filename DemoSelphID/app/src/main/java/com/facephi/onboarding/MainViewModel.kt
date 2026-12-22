@@ -8,6 +8,7 @@ import com.facephi.core.data.SdkResult
 import com.facephi.onboarding.ui.composables.CaptureModeOption
 import com.facephi.onboarding.ui.composables.toSdkValue
 import com.facephi.onboarding.ui.data.UIComponentResult
+import com.facephi.onboarding.utils.describe
 import com.facephi.sdk.SDKController
 import com.facephi.selphid_component.SelphIDController
 import com.facephi.selphid_component.data.configuration.SelphIDDocumentType
@@ -68,7 +69,6 @@ class MainViewModel : ViewModel() {
         showResultAfterCapture: Boolean,
         documentType: SelphIDDocumentType,
         captureMode: CaptureModeOption,
-        generateRawImages: Boolean,
         maxAttempts: Int,
         onResult: (UIComponentResult) -> Unit
     ) {
@@ -84,7 +84,6 @@ class MainViewModel : ViewModel() {
                             showResultAfterCapture = showResultAfterCapture,
                             documentType = documentType,
                             captureMode = captureMode.toSdkValue(),
-                            generateRawImages = generateRawImages,
                             maxAttempts = maxAttempts,
                         ),
                         extractors = SdkData.selphIdExtractors,
@@ -92,20 +91,11 @@ class MainViewModel : ViewModel() {
                 )) {
                 is SdkResult.Success -> {
                     log("SelphID: OK")
-                    result.data.tokenFaceImage?.let {
-                        ImageData.documentTokenFaceImage = it
-                    }
-                    result.data.faceImage?.bitmap.let {
-                        ImageData.documentFace = it
-                    }
-
-                    result.data.frontDocumentImage?.bitmap.let {
-                        ImageData.documentFront = it
-                    }
-
-                    result.data.backDocumentImage?.bitmap.let {
-                        ImageData.documentBack = it
-                    }
+                    val images = result.data.tokenImages
+                    log("SelphID tokenImages.frontDocument: ${images.frontDocument.describe()}")
+                    log("SelphID tokenImages.backDocument: ${images.backDocument.describe()}")
+                    log("SelphID tokenImages.face: ${images.face.describe()}")
+                    log("SelphID tokenOcr: ${result.data.tokenOcr.describe()}")
                     onResult.invoke(UIComponentResult.OK)
                 }
 
@@ -129,7 +119,6 @@ class MainViewModel : ViewModel() {
     fun clearLogs() {
         viewModelScope.launch {
             _logs.emit("")
-            ImageData.clear()
         }
 
     }

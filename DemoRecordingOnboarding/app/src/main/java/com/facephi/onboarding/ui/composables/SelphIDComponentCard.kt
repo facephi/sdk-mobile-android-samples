@@ -73,7 +73,6 @@ fun SelphIDComponentCard(
         showResultAfterCapture: Boolean,
         documentType: SelphIDDocumentType,
         captureMode: CaptureModeOption,
-        generateRawImages: Boolean,
         maxAttempts: Int,
     ) -> Unit,
 ) {
@@ -86,7 +85,6 @@ fun SelphIDComponentCard(
     var showResultAfterCapture by rememberSaveable { mutableStateOf(true) }
     var documentType by rememberSaveable { mutableStateOf(SelphIDDocumentType.ALL) }
     var captureMode by rememberSaveable { mutableStateOf(CaptureModeOption.STANDARD) }
-    var generateRawImages by rememberSaveable { mutableStateOf(false) }
     var maxAttempts by rememberSaveable { mutableStateOf(3) }
 
     var docTypeMenuExpanded by remember { mutableStateOf(false) }
@@ -205,22 +203,6 @@ fun SelphIDComponentCard(
                         ) { showResultAfterCapture = it }
                     }
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .alpha(if (enabled) 1f else 0.6f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-
-
-                        BaseCheckView(
-                            modifier = Modifier.weight(1f),
-                            checkValue = generateRawImages,
-                            text = "Generate raw images",
-                        ) { generateRawImages = it }
-                    }
-
                     ExposedDropdownMenuBox(
                         expanded = docTypeMenuExpanded,
                         onExpandedChange = {
@@ -330,7 +312,6 @@ fun SelphIDComponentCard(
                         showResultAfterCapture,
                         documentType,
                         captureMode,
-                        generateRawImages,
                         maxAttempts,
                     )
                 }

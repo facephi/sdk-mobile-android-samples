@@ -6,11 +6,10 @@ import com.facephi.sdk.data.LicensingOffline
 import com.facephi.sdk.data.LicensingOnline
 import com.facephi.sdk.data.SdkConfigurationData
 import com.facephi.selphi_component.data.configuration.SelphiCamera
-import com.facephi.selphi_component.data.configuration.SelphiCameraConfiguration
 import com.facephi.selphi_component.data.configuration.SelphiConfigurationData
-import com.facephi.selphi_component.data.configuration.SelphiFacialConfiguration
-import com.facephi.selphi_component.data.configuration.SelphiFaceLivenessMode
-import com.facephi.selphi_component.data.configuration.SelphiIadConfigurationData
+import com.facephi.selphi_component.data.configuration.SelphiIadConfiguration
+import com.facephi.selphi_component.data.configuration.SelphiLivenessMode
+import com.facephi.selphi_component.data.configuration.SelphiUIConfiguration
 
 object SdkData {
 
@@ -49,21 +48,20 @@ object SdkData {
         showPreviousTip: Boolean,
         showDiagnostic: Boolean,
         cameraPreferred: SelphiCamera,
-        livenessMode: SelphiFaceLivenessMode,
+        livenessMode: SelphiLivenessMode,
         maxAttempts: Int,
         iadEnabled: Boolean,
     ) = SelphiConfigurationData(
         livenessMode = livenessMode,
         maxAttempts = maxAttempts,
-        facialConfiguration = SelphiFacialConfiguration(
-            selphiCameraConfiguration = SelphiCameraConfiguration(
-                cameraPreferred = cameraPreferred,
-                showTutorial = showTutorial,
-                showPreviousTip = showPreviousTip,
-                showDiagnostic = showDiagnostic,
-            )
+        uiConfiguration = SelphiUIConfiguration(
+            showTutorial = showTutorial,
+            showPreviousTip = showPreviousTip,
+            showDiagnostic = showDiagnostic,
+            cameraPreferred = cameraPreferred,
         ),
-        iadConfiguration = SelphiIadConfigurationData(enabled = iadEnabled)
+        // null disables IAD
+        iadConfiguration = if (iadEnabled) SelphiIadConfiguration() else null,
     )
 
 }

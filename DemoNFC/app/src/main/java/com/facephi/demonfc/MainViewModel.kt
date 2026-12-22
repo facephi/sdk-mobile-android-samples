@@ -5,14 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.facephi.core.data.SdkApplication
 import com.facephi.core.data.SdkResult
-import com.facephi.demonfc.model.DocumentType
 import com.facephi.demonfc.model.UIComponentResult
 import com.facephi.nfc_component.NfcController
 import com.facephi.nfc_component.data.configuration.NfcConfigurationData
-import com.facephi.nfc_component.data.configuration.ReadingProgressStyle
 import com.facephi.nfc_component.data.result.NfcSdkPersonalInformation
 import com.facephi.sdk.SDKController
-import com.facephi.selphid_component.SelphIDController
 import com.facephi.terms_conditions_component.TermsConditionsController
 import com.facephi.terms_conditions_component.data.configuration.TermsConditionsConfigurationData
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,71 +89,6 @@ class MainViewModel : ViewModel() {
             }
         }
 
-    }
-
-    fun launchSelphidAndNfc(
-        skipPACE: Boolean,
-        docType: DocumentType,
-        extractFace: Boolean,
-        extractSignature: Boolean,
-        showPreviousTip: Boolean,
-        showTutorial: Boolean,
-        showDiagnostic: Boolean,
-        readingProgressStyle: ReadingProgressStyle,
-        maxAttempts: Int,
-        debugLogs: (String) -> Unit
-    ) {
-        viewModelScope.launch {
-            returnLogWithDate("APP: Launch SelphID", debugLogs)
-            val result = SDKController.launch(
-                SelphIDController(
-                    componentData = SdkData.getSelphIdConfig(docType),
-                    extractors = SdkData.selphIdExtractors,
-                )
-            )
-            when (result) {
-                is SdkResult.Error -> {
-                    returnLogWithDate("SelphID: KO - ${result.error}", debugLogs)
-                    _nfcResult.update { UIComponentResult.ERROR }
-                }
-
-                is SdkResult.Success -> {
-                    returnLogWithDate("SelphID: OK", debugLogs)
-                    debugLogs("SelphID: Issuer :${result.data.personalData?.issuer}")
-                    debugLogs("SelphID: Nationality :${result.data.personalData?.nationality}")
-                    debugLogs("SelphID: DocumentType :${docType.name}")
-
-                    val birthDate = result.data.personalData?.birthDate.orEmpty()
-                    val expirationDate = result.data.personalData?.expiryDate.orEmpty()
-                    val nfcKey = result.data.personalData?.nfcKey.orEmpty()
-
-                    if (birthDate.isNotEmpty() && expirationDate.isNotEmpty() && nfcKey.isNotEmpty()) {
-                        launchNfcController(
-                            nfcConfigurationData = NfcConfigurationData(
-                                documentNumber = nfcKey, // Num support.
-                                birthDate = birthDate, // "dd/MM/yyyy"
-                                expirationDate = expirationDate, // "dd/MM/yyyy",
-                                showTutorial = showTutorial,
-                                showDiagnostic = showDiagnostic,
-                                showPreviousTip = showPreviousTip,
-                                skipPACE = skipPACE,
-                                extractSignatureImage = extractSignature,
-                                extractFacialImage = extractFace,
-                                documentType = SdkData.getNfcDocType(docType),
-                                readingProgressStyle = readingProgressStyle,
-                                maxAttempts = maxAttempts,
-                            ),
-                            debugLogs = debugLogs,
-
-                            )
-                    } else {
-                        _nfcResult.update { UIComponentResult.ERROR }
-                        returnLogWithDate("NFC: Data from SelphID NOT ENOUGH", debugLogs)
-                    }
-
-                }
-            }
-        }
     }
 
     fun launchNfc(

@@ -4,7 +4,6 @@ import com.facephi.demovoice.ui.theme.sdkColorResource
 
 
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,27 +17,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.facephi.core.data.SdkApplication
-import com.facephi.demovoice.media.AudioFileManager
 import com.facephi.demovoice.ui.composables.BaseComponentCard
 import com.facephi.demovoice.ui.composables.BaseTextButton
 import com.facephi.demovoice.ui.composables.ButtonCard
-import com.facephi.demovoice.ui.composables.MediaCard
 import com.facephi.demovoice.ui.data.UIComponentResult
 import com.facephi.voice_component.data.configuration.VoiceConfigurationData
 
@@ -52,8 +46,6 @@ fun MainScreen(
     val logs = viewModel.logs.collectAsState()
     var newOperationClicked by rememberSaveable { mutableStateOf(false) }
 
-    val audios = remember { mutableStateListOf<String>() }
-    val context = LocalContext.current
     var enrollResult by rememberSaveable { mutableStateOf(UIComponentResult.PENDING) }
     var authResult by rememberSaveable { mutableStateOf(UIComponentResult.PENDING) }
 
@@ -107,7 +99,6 @@ fun MainScreen(
             resultFirstValue = enrollResult,
             resultSecondValue = authResult,
             onLaunchFirst = { showPreviousTip, showTutorial, showDiagnostic, maxAttempts ->
-                audios.clear()
                 viewModel.launchVoiceEnroll(
                     VoiceConfigurationData(
                         showTutorial = showTutorial,
@@ -116,24 +107,6 @@ fun MainScreen(
                         phrases = enrollPhrases,
                         maxAttempts = maxAttempts,
                     ),
-                    output = { audioArray ->
-                        audios.clear()
-                        if (audioArray.isNotEmpty()) {
-                            audioArray.forEachIndexed { index, element ->
-                                Log.d("APP", "SAVING AUDIO $index")
-                                AudioFileManager.saveWavToInternalStorage(
-                                    context,
-                                    element,
-                                    "audio$index"
-                                )?.let { dir ->
-                                    Log.d("APP", "SAVE AUDIO $dir")
-                                    audios.add(dir)
-                                }
-                            }
-                        }
-
-
-                    },
                     onResult = {
                         enrollResult = it
 
@@ -153,15 +126,6 @@ fun MainScreen(
                     authResult = it
                 }
             }
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        MediaCard(
-            title = stringResource(id = R.string.onboarding_title_media),
-            desc = stringResource(id = R.string.onboarding_desc_media),
-            enabled = (newOperationClicked && audios.isNotEmpty()),
-            audios = audios
         )
 
         /*

@@ -8,8 +8,6 @@
     <string name="nfc_expiry_date">Expiration date (dd/MM/yyyy)</string>
     <string name="nfc_select_document">Select document type:</string>
     <string name="nfc_cancel">Cancel</string>
-    <string name="nfc_read_with_capture">Capture with SelphID</string>
-    <string name="nfc_read_with_data">Capture with data</string>
     <string name="nfc_agree">Agree</string>
     <string name="nfc_close_session">Close session</string>
     <string name="nfc_close_session_title">Decline GDPR</string>
@@ -38,7 +36,6 @@
     <string name="nfc_data_desc">Fill in the fields as they appear in the document.</string>
     <string name="nfc_data_mandatory">This field is required.</string>
     <string name="nfc_data_date_error">Invalid date. Check the format.</string>
-    <string name="nfc_data_selphid_desc">SelphID will read the part of the document containing the MRZ. This option can be used to capture any passport. To capture IDs, you must verify the country in the settings.</string>
 
     <string name="onboarding_title_nfc">NFC</string>
     <string name="onboarding_show_previous_tip">Previous tip</string>

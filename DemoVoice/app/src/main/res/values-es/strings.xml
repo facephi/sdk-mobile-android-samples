@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="new_operation">Nueva operación</string>
     <string name="onboarding_title_operation" >Operación</string>
     <string name="onboarding_desc_operation" >Nueva operación del SDK</string>
     <string name="onboarding_init_operation" >Crear</string>
@@ -14,10 +13,7 @@
     <string name="onboarding_result_ok">Resultado correcto</string>
     <string name="onboarding_result_error">Resultado erróneo</string>
     <string name="onboarding_clear_logs">Limpiar logs</string>
-    <string name="onboarding_play">Play</string>
     <string name="onboarding_verifications">Lanzar verificaciones</string>
     <string name="onboarding_phrase_1">DNI con letra</string>
     <string name="onboarding_phrase_2">Repetir el DNI con letra</string>
-    <string name="onboarding_title_media">Media</string>
-    <string name="onboarding_desc_media">Reproducir audios grabados</string>
 </resources>

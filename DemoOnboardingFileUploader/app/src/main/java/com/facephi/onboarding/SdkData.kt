@@ -7,16 +7,16 @@ import com.facephi.sdk.data.LicensingOffline
 import com.facephi.sdk.data.LicensingOnline
 import com.facephi.sdk.data.SdkConfigurationData
 import com.facephi.selphi_component.data.configuration.SelphiCamera
-import com.facephi.selphi_component.data.configuration.SelphiCameraConfiguration
 import com.facephi.selphi_component.data.configuration.SelphiConfigurationData
-import com.facephi.selphi_component.data.configuration.SelphiFacialConfiguration
-import com.facephi.selphi_component.data.configuration.SelphiFaceLivenessMode
-import com.facephi.selphi_component.data.configuration.SelphiIadConfigurationData
+import com.facephi.selphi_component.data.configuration.SelphiIadConfiguration
+import com.facephi.selphi_component.data.configuration.SelphiLivenessMode
+import com.facephi.selphi_component.data.configuration.SelphiUIConfiguration
 import com.facephi.selphid.extractorcore.DocumentExtractor
 import com.facephi.selphid.extractorv1.DocumentExtractorV1
 import com.facephi.selphid.extractorv3.DocumentExtractorV3
 import com.facephi.selphid_component.data.configuration.SelphIDCaptureMode
 import com.facephi.selphid_component.data.configuration.SelphIDConfigurationData
+import com.facephi.selphid_component.data.configuration.SelphIDDocumentSelectorConfiguration
 import com.facephi.selphid_component.data.configuration.SelphIDDocumentType
 import com.facephi.selphid_component.data.configuration.SelphIDExtractionConfiguration
 import com.facephi.selphid_component.data.configuration.SelphIDTimeout
@@ -45,7 +45,7 @@ object SdkData {
     // Optional: your own reference for the operation
     val MERCHANT_REFERENCE: String? = null
 
-    // SelphID extractors: defaults match SelphIDExtractorSelectionConfiguration's preferredVendors (V3, V1)
+    // SelphID extractors, in the SDK's default order (V3, V1)
     val selphIdExtractors: List<DocumentExtractor> = listOf(DocumentExtractorV3(), DocumentExtractorV1())
 
     fun getInitConfiguration(sdkApplication: SdkApplication) = SdkConfigurationData(
@@ -66,21 +66,20 @@ object SdkData {
         showPreviousTip: Boolean,
         showDiagnostic: Boolean,
         cameraPreferred: SelphiCamera,
-        livenessMode: SelphiFaceLivenessMode,
+        livenessMode: SelphiLivenessMode,
         maxAttempts: Int,
         iadEnabled: Boolean,
     ) = SelphiConfigurationData(
         livenessMode = livenessMode,
         maxAttempts = maxAttempts,
-        facialConfiguration = SelphiFacialConfiguration(
-            selphiCameraConfiguration = SelphiCameraConfiguration(
-                cameraPreferred = cameraPreferred,
-                showTutorial = showTutorial,
-                showPreviousTip = showPreviousTip,
-                showDiagnostic = showDiagnostic,
-            )
+        uiConfiguration = SelphiUIConfiguration(
+            showTutorial = showTutorial,
+            showPreviousTip = showPreviousTip,
+            showDiagnostic = showDiagnostic,
+            cameraPreferred = cameraPreferred,
         ),
-        iadConfiguration = SelphiIadConfigurationData(enabled = iadEnabled)
+        // null disables IAD
+        iadConfiguration = if (iadEnabled) SelphiIadConfiguration() else null,
     )
 
     // SELPHID DATA
@@ -92,25 +91,29 @@ object SdkData {
         showResultAfterCapture: Boolean,
         documentType: SelphIDDocumentType,
         captureMode: SelphIDCaptureMode,
-        generateRawImages: Boolean,
         maxAttempts: Int,
     ) = SelphIDConfigurationData(
-        timeout = SelphIDTimeout.LONG.milliseconds,
+        extractionTimeout = SelphIDTimeout.LONG.milliseconds,
         maxAttempts = maxAttempts,
         uiConfiguration = SelphIDUIConfiguration(
             showTutorial = showTutorial,
             showPreviousTip = showPreviousTip,
             showDiagnostic = showDiagnostic,
-            showAfterCapture = showResultAfterCapture,
-            showDocumentSelector = showDocumentSelector,
-            // required so the selector's continue button isn't stuck disabled, see migration-selphid.md 2.4
-            defaultCountry = "ES",
-            defaultDocumentType = documentType,
+            showResultAfterCapture = showResultAfterCapture,
+            // null disables the selector
+            documentSelector = if (showDocumentSelector) {
+                SelphIDDocumentSelectorConfiguration(
+                    // required so the selector's continue button isn't stuck disabled
+                    defaultCountry = "ES",
+                    defaultDocumentType = documentType,
+                )
+            } else {
+                null
+            },
         ),
         extractionConfiguration = SelphIDExtractionConfiguration(
             captureMode = captureMode,
             documentTypes = listOf(documentType),
-            generateRawImages = generateRawImages,
         ),
     )
 

@@ -9,6 +9,7 @@ import com.facephi.onboarding.ui.composables.CaptureModeOption
 import com.facephi.onboarding.ui.composables.LivenessModeOption
 import com.facephi.onboarding.ui.composables.toSdkValue
 import com.facephi.onboarding.ui.data.UIComponentResult
+import com.facephi.onboarding.utils.describe
 import com.facephi.sdk.SDKController
 import com.facephi.selphi_component.SelphiController
 import com.facephi.selphi_component.data.configuration.SelphiCamera
@@ -95,12 +96,9 @@ class MainViewModel : ViewModel() {
                 )) {
                 is SdkResult.Success -> {
                     log("Selphi: OK")
-                    result.data.bestImage?.bitmap?.let {
-                        ImageData.selphiBestImage = it
-                    }
-                    result.data.bestImageTokenized?.let {
-                        ImageData.selphiBestImageTokenized = it
-                    }
+                    log("Selphi tokenBestImage: ${result.data.tokenBestImage.describe()}")
+                    log("Selphi tokenTemplateRaw: ${result.data.tokenTemplateRaw.describe()}")
+                    log("Selphi tokenIad: ${result.data.tokenIad.describe()}")
                     onResult.invoke(UIComponentResult.OK)
 
                 }
@@ -121,7 +119,6 @@ class MainViewModel : ViewModel() {
         showResultAfterCapture: Boolean,
         documentType: SelphIDDocumentType,
         captureMode: CaptureModeOption,
-        generateRawImages: Boolean,
         maxAttempts: Int,
         onResult: (UIComponentResult) -> Unit
     ) {
@@ -137,7 +134,6 @@ class MainViewModel : ViewModel() {
                             showResultAfterCapture = showResultAfterCapture,
                             documentType = documentType,
                             captureMode = captureMode.toSdkValue(),
-                            generateRawImages = generateRawImages,
                             maxAttempts = maxAttempts,
                         ),
                         extractors = SdkData.selphIdExtractors,
@@ -145,20 +141,11 @@ class MainViewModel : ViewModel() {
                 )) {
                 is SdkResult.Success -> {
                     log("SelphID: OK")
-                    result.data.tokenFaceImage?.let {
-                        ImageData.documentTokenFaceImage = it
-                    }
-                    result.data.faceImage?.bitmap.let {
-                        ImageData.documentFace = it
-                    }
-
-                    result.data.frontDocumentImage?.bitmap.let {
-                        ImageData.documentFront = it
-                    }
-
-                    result.data.backDocumentImage?.bitmap.let {
-                        ImageData.documentBack = it
-                    }
+                    val images = result.data.tokenImages
+                    log("SelphID tokenImages.frontDocument: ${images.frontDocument.describe()}")
+                    log("SelphID tokenImages.backDocument: ${images.backDocument.describe()}")
+                    log("SelphID tokenImages.face: ${images.face.describe()}")
+                    log("SelphID tokenOcr: ${result.data.tokenOcr.describe()}")
                     onResult.invoke(UIComponentResult.OK)
                 }
 
@@ -214,7 +201,6 @@ class MainViewModel : ViewModel() {
     fun clearLogs() {
         viewModelScope.launch {
             _logs.emit("")
-            ImageData.clear()
         }
 
     }

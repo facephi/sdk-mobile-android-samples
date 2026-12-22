@@ -234,12 +234,15 @@ val MERCHANT_REFERENCE: String? = null
 ```
 
 - Since SDK 4.0.0, `SelphiConfigurationData` and `SelphIDConfigurationData` are grouped in blocks
-  (`facialConfiguration`/`extractionConfiguration` for Selphi, `uiConfiguration`/`extractionConfiguration`/`extractorSelection`
+  (`uiConfiguration`/`extractionConfiguration` for Selphi, `uiConfiguration`/`extractionConfiguration`/`extractorSelectionConfiguration`
   for SelphID) instead of a flat list of fields. Neither uses a resources ZIP anymore: visual
   customization is done through the SDK's general personalization system.
 - SelphID also needs the list of `DocumentExtractor` implementations to use, passed to the controller
   as `extractors`. This demo uses `selphid.extractorv1` and `selphid.extractorv3` (`SdkData.selphIdExtractors`),
   matching the SDK's default vendor priority.
+- Selphi and SelphID results no longer include unencrypted images: the captures are returned only as MIDAPI
+  tokens (`AssetData`), in fields such as `tokenBestImage` or `tokenImages`. The demo logs which ones were received.
+- `FileUploaderData` no longer includes the file content: each file is returned as a token in `tokenFile`, with its `mimeType`.
 
 - In the case of using the verification services (liveness and matching), the call to the service must be entered
 

@@ -16,8 +16,8 @@ material3Version = "1.9.0"
 facephiVersion = "4.0.0"
 
 # FACEPHI SELPHID EXTRACTORS (defaults: EXTRACTOR_V3, EXTRACTOR_V1)
-selphidExtractorv1Version = "1.5.1"
-selphidExtractorv3Version = "1.6.0"
+selphidExtractorv1Version = "1.6.1"
+selphidExtractorv3Version = "1.6.5"
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityComposeVersion" }

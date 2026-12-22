@@ -71,16 +71,11 @@ dependencies {
 
     // SDK Facephi
     implementation (libs.facephi.sdk)
-    implementation (libs.facephi.selphid)
     implementation (libs.facephi.disclaimer)
     implementation (libs.facephi.nfc){
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15on")
         exclude(group = "org.bouncycastle", module = "jetified-bcprov-jdk15on-1.68")
     }
-
-    // SelphID extractors (required at launch: SelphIDController needs the DocumentExtractor list)
-    implementation (libs.facephi.selphid.extractorv1)
-    implementation (libs.facephi.selphid.extractorv3)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

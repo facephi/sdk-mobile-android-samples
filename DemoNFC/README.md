@@ -8,23 +8,18 @@ Demo app to validate an onboarding flow using the Facephi SDK.
 - Core
 - SDK
 - NFC
-- SelphID
 
 **What you can do**
-- Capture document data with SelphID (MRZ)
-- Read the NFC chip using captured or manual data
+- Read the NFC chip using manually entered document data
 
-Since SDK 4.0.0, SelphID's configuration is grouped in blocks (`uiConfiguration`,
-`extractionConfiguration`...) instead of a flat list of fields, and `SelphIDController` needs a list
-of `DocumentExtractor` implementations (`extractorv1`/`extractorv3` in this demo). Both this demo's
-flows (and NFC itself) also accept an optional `maxAttempts` for retries after a timeout.
+Since SDK 4.0.0, the SelphID result returns the OCR data only as a token (`tokenOcr`), so it can no longer be
+used in the app to start the NFC reading. That is why this demo asks for the data manually. NFC also accepts an
+optional `maxAttempts` for retries after a timeout.
 
 ## App flow
 
 1. **Terms and conditions**: a screen shows the terms of use. You must scroll to the end to enable the **Accept** button and proceed.
-2. **Main screen with tabs**:
-   - **SelphID + NFC**: first, the document data is captured with the camera by reading the MRZ; then those data are used to read the NFC chip. In SelphID configuration you can change the document country to read.
-   - **NFC**: allows manually entering the required data to read the NFC chip.
+2. **Main screen**: allows manually entering the required data (support number, birth date and expiration date) to read the NFC chip.
 
 ## Setup
 
@@ -59,15 +54,10 @@ artifactory.token=TUS_CREDENCIALES_TOKEN
 
 ```
 implementation (libs.facephi.sdk)
-implementation (libs.facephi.selphid)
 implementation (libs.facephi.nfc){
     exclude group : "org.bouncycastle", module : "bcprov-jdk15on"
     exclude group : "org.bouncycastle", module : "jetified-bcprov-jdk15on-1.68"
 }
-
-// SelphID needs a list of document extractors (the SDK ships them as separate artifacts)
-implementation (libs.facephi.selphid.extractorv1)
-implementation (libs.facephi.selphid.extractorv3)
 ```
 
 For the NFC component add:

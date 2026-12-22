@@ -173,12 +173,14 @@ val MERCHANT_REFERENCE: String? = null
 ```
 
 - Desde el SDK 4.0.0, `SelphIDConfigurationData` se organiza en bloques (`uiConfiguration`,
-  `extractionConfiguration`, `extractorSelection`) en vez de una lista plana de campos. Ya no usa
+  `extractionConfiguration`, `extractorSelectionConfiguration`) en vez de una lista plana de campos. Ya no usa
   ZIP de recursos: la personalización visual se hace mediante el sistema general de personalización
   del SDK.
 - SelphID necesita además la lista de implementaciones `DocumentExtractor` a utilizar, que se pasa
   al controlador como `extractors`. Esta demo usa `selphid.extractorv1` y `selphid.extractorv3`
   (`SdkData.selphIdExtractors`), que coincide con el orden de prioridad por defecto del SDK.
+- El resultado de SelphID ya no incluye imágenes sin cifrar: las capturas se devuelven solo como tokens de MIDAPI
+  (`AssetData`), en `tokenImages` y `tokenOcr`. La demo muestra en el log cuáles se han recibido.
 
 - En el caso de utilizar los servicios de verificación (liveness y matching) habrá que introducir la llamada al servicio
 

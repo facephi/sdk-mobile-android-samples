@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.facephi.onboarding.R
 import com.facephi.onboarding.ui.data.UIComponentResult
 import com.facephi.selphi_component.data.configuration.SelphiCamera
-import com.facephi.selphi_component.data.configuration.SelphiFaceLivenessMode
+import com.facephi.selphi_component.data.configuration.SelphiLivenessMode
 
 enum class LivenessModeOption {
     NONE, NONE_STABILIZED, PASSIVE, MOVE
@@ -50,11 +50,11 @@ enum class LivenessModeOption {
 fun LivenessModeOption.toSdkValue(
     moveSuccessfulAttempts: Int,
     moveFailedAttempts: Int,
-): SelphiFaceLivenessMode = when (this) {
-    LivenessModeOption.NONE -> SelphiFaceLivenessMode.LIVENESS_NONE()
-    LivenessModeOption.NONE_STABILIZED -> SelphiFaceLivenessMode.LIVENESS_NONE_STABILIZED()
-    LivenessModeOption.PASSIVE -> SelphiFaceLivenessMode.LIVENESS_PASSIVE()
-    LivenessModeOption.MOVE -> SelphiFaceLivenessMode.LIVENESS_MOVE(
+): SelphiLivenessMode = when (this) {
+    LivenessModeOption.NONE -> SelphiLivenessMode.None
+    LivenessModeOption.NONE_STABILIZED -> SelphiLivenessMode.NoneStabilized
+    LivenessModeOption.PASSIVE -> SelphiLivenessMode.Passive
+    LivenessModeOption.MOVE -> SelphiLivenessMode.Move(
         successfulAttempts = moveSuccessfulAttempts,
         failedAttempts = moveFailedAttempts,
     )

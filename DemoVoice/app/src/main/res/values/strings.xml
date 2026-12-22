@@ -13,10 +13,7 @@
     <string name="onboarding_result_ok">Result OK</string>
     <string name="onboarding_result_error">Result error</string>
     <string name="onboarding_clear_logs">Clear logs</string>
-    <string name="onboarding_play">Play</string>
     <string name="onboarding_verifications">Launch verifications</string>
     <string name="onboarding_phrase_1">Full ID card number</string>
     <string name="onboarding_phrase_2">Repeat your ID card number</string>
-    <string name="onboarding_title_media">Media</string>
-    <string name="onboarding_desc_media">Play audio files</string>
 </resources>

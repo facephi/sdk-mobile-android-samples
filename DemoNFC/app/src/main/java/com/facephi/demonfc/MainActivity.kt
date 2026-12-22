@@ -35,7 +35,7 @@ import com.facephi.core.data.SdkApplication
 import com.facephi.demonfc.ui.UIState
 import com.facephi.demonfc.ui.composables.result.ErrorRow
 import com.facephi.demonfc.ui.composables.result.LoadingRow
-import com.facephi.demonfc.ui.screens.TabScreen
+import com.facephi.demonfc.ui.screens.DataScreen
 import com.facephi.demonfc.ui.theme.DemoNFCTheme
 import com.facephi.demonfc.ui.theme.sdkColorResource
 import com.facephi.sdk.SDKController
@@ -131,7 +131,7 @@ class MainActivity : ComponentActivity() {
 
                             },
                             content = {
-                                TabScreen(
+                                DataScreen(
                                     viewModel = viewModel,
                                     modifier = Modifier
                                         .fillMaxSize()

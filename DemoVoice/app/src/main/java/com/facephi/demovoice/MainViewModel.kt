@@ -69,7 +69,6 @@ class MainViewModel : ViewModel() {
 
     fun launchVoiceEnroll(
         data: VoiceConfigurationData,
-        output: (Array<ByteArray>) -> Unit,
         onResult: (UIComponentResult) -> Unit
     ) {
         viewModelScope.launch {
@@ -77,12 +76,9 @@ class MainViewModel : ViewModel() {
                 SDKController.launch(VoiceController(data))) {
                 is SdkResult.Success -> {
                     log("Voice Enroll: OK")
-                    if (result.data.audios.isNotEmpty()) {
-                        enrollTokenizedAudios =
-                            result.data.tokenizedAudios.map { it.data }.toTypedArray()
-                        output.invoke(result.data.audios)
-                        onResult.invoke(UIComponentResult.OK)
-                    }
+                    enrollTokenizedAudios = result.data.tokenAudios.map { it.data }.toTypedArray()
+                    log("Voice Enroll tokenAudios: ${enrollTokenizedAudios.size}")
+                    onResult.invoke(UIComponentResult.OK)
                 }
 
                 is SdkResult.Error -> {
@@ -104,9 +100,8 @@ class MainViewModel : ViewModel() {
                 is SdkResult.Success -> {
                     log("Voice Auth: OK")
                     Log.d("APP", "Voice Auth OK")
-                    if (result.data.tokenizedAudios.isNotEmpty()) {
-                        authTokenizedAudio = result.data.tokenizedAudios.first().data
-                    }
+                    authTokenizedAudio = result.data.tokenAudios.firstOrNull()?.data.orEmpty()
+                    log("Voice Auth tokenAudios: ${result.data.tokenAudios.size}")
                     onResult.invoke(UIComponentResult.OK)
 
                 }

@@ -1,18 +1,16 @@
 package com.facephi.onboarding
 
-import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.facephi.core.data.SdkApplication
-import com.facephi.core.data.SdkImage
 import com.facephi.core.data.SdkResult
 import com.facephi.onboarding.ui.composables.CaptureModeOption
 import com.facephi.onboarding.ui.composables.LivenessModeOption
 import com.facephi.onboarding.ui.composables.toSdkValue
 import com.facephi.onboarding.ui.data.UIComponentResult
+import com.facephi.onboarding.utils.describe
 import com.facephi.sdk.SDKController
-import com.facephi.selphi_component.RawTemplateController
 import com.facephi.selphi_component.SelphiController
 import com.facephi.selphi_component.data.configuration.SelphiCamera
 import com.facephi.selphid_component.SelphIDController
@@ -94,12 +92,9 @@ class MainViewModel : ViewModel() {
                 )) {
                 is SdkResult.Success -> {
                     log("Selphi: OK")
-                    result.data.bestImage?.bitmap?.let {
-                        ImageData.selphiBestImage = it
-                    }
-                    result.data.bestImageTokenized?.let {
-                        ImageData.selphiBestImageTokenized = it
-                    }
+                    log("Selphi tokenBestImage: ${result.data.tokenBestImage.describe()}")
+                    log("Selphi tokenTemplateRaw: ${result.data.tokenTemplateRaw.describe()}")
+                    log("Selphi tokenIad: ${result.data.tokenIad.describe()}")
                     onResult.invoke(UIComponentResult.OK)
 
                 }
@@ -120,7 +115,6 @@ class MainViewModel : ViewModel() {
         showResultAfterCapture: Boolean,
         documentType: SelphIDDocumentType,
         captureMode: CaptureModeOption,
-        generateRawImages: Boolean,
         maxAttempts: Int,
         onResult: (UIComponentResult) -> Unit
     ) {
@@ -136,7 +130,6 @@ class MainViewModel : ViewModel() {
                             showResultAfterCapture = showResultAfterCapture,
                             documentType = documentType,
                             captureMode = captureMode.toSdkValue(),
-                            generateRawImages = generateRawImages,
                             maxAttempts = maxAttempts,
                         ),
                         extractors = SdkData.selphIdExtractors,
@@ -144,20 +137,11 @@ class MainViewModel : ViewModel() {
                 )) {
                 is SdkResult.Success -> {
                     log("SelphID: OK")
-                    result.data.tokenFaceImage?.let {
-                        ImageData.documentTokenFaceImage = it
-                    }
-                    result.data.faceImage?.bitmap.let {
-                        ImageData.documentFace = it
-                    }
-
-                    result.data.frontDocumentImage?.bitmap.let {
-                        ImageData.documentFront = it
-                    }
-
-                    result.data.backDocumentImage?.bitmap.let {
-                        ImageData.documentBack = it
-                    }
+                    val images = result.data.tokenImages
+                    log("SelphID tokenImages.frontDocument: ${images.frontDocument.describe()}")
+                    log("SelphID tokenImages.backDocument: ${images.backDocument.describe()}")
+                    log("SelphID tokenImages.face: ${images.face.describe()}")
+                    log("SelphID tokenOcr: ${result.data.tokenOcr.describe()}")
                     onResult.invoke(UIComponentResult.OK)
                 }
 
@@ -165,15 +149,6 @@ class MainViewModel : ViewModel() {
                     log("SelphID: Error - ${result.error.name}")
                     onResult.invoke(UIComponentResult.ERROR)
                 }
-            }
-        }
-    }
-
-    fun generateTemplateRawFromBitmap(bitmap: Bitmap) {
-        viewModelScope.launch {
-            when (val result = SDKController.launch(RawTemplateController(SdkImage(bitmap)))) {
-                is SdkResult.Success -> log("Template generated. Length: ${result.data.result.length}")
-                is SdkResult.Error -> log("Template: Error - ${result.error.name}")
             }
         }
     }
@@ -190,7 +165,6 @@ class MainViewModel : ViewModel() {
     fun clearLogs() {
         viewModelScope.launch {
             _logs.emit("")
-            ImageData.clear()
         }
 
     }
