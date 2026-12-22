@@ -72,6 +72,7 @@ The SDK will be used through the [SDKController] object. This object needs to be
 1. It is decided whether the license will be included through a String or with a remote licensing service.
 2. Debug mode is activated if you want to debug the internal logs (IMPORTANT: Only in development).
 3. If the initialization returns a STATUS_OK the SDK driver will be ready for use.
+4. If `initSdk` fails, call it again before `newOperation`; otherwise `newOperation` returns `MIDAPI_NOT_ACTIVE`.
 
 ```
 viewModelScope.launch {

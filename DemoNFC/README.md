@@ -96,6 +96,8 @@ val ENCRYPTION_KEY: String? = null
 val MERCHANT_REFERENCE: String? = null
 ```
 
+If `initSdk` fails, call it again before `newOperation`; otherwise `newOperation` returns `MIDAPI_NOT_ACTIVE`.
+
 > IMPORTANT: the `bundleId` of the application must match the one requested in the license.
 
 ## Run the demo

@@ -72,6 +72,7 @@ El SDK se utilizará a través del objeto [SDKController]. Este objeto necesita 
 1. Se decide si la licencia se incluirá a través de un String o con un servicio de licenciamiento remoto.
 2. Se activa el modo Debug si se quieren depurar los logs internos (IMPORTANTE: Sólo en desarrollo).
 3. Si la inicialización devuelve un STATUS_OK el controlador del SDK estará listo para su uso.
+4. Si `initSdk` falla, hay que volver a llamarlo antes de `newOperation`; si no, `newOperation` devuelve `MIDAPI_NOT_ACTIVE`.
 
 ```
 viewModelScope.launch {
