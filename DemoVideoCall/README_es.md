@@ -69,7 +69,9 @@ https://docs.facephi.com/sdks/sdk-mobile/android-sdk
 El SDK se utilizará a través del objeto [SDKController]. Este objeto necesita inicializarse una única vez. 
 1. Se decide si la licencia se incluirá a través de un String o con un servicio de licenciamiento remoto.
 2. Se activa el modo Debug si se quieren depurar los logs internos (IMPORTANTE: Sólo en desarrollo).
-3. Si la inicialización devuelve un STATUS_OK el controlador del SDK estará listo para su uso.
+3. Si la inicialización devuelve `SdkResult.Success`, el controlador del SDK estará listo para su uso.
+
+> **IMPORTANTE:** La inicialización es obligatoria. Si `initSdk` falla, el SDK no se puede usar y ninguna operación funcionará. Si devuelve `SdkResult.Error`, vuelve a llamar a `initSdk` y no llames a `newOperation` hasta que devuelva `SdkResult.Success`.
 
 ```
 viewModelScope.launch {

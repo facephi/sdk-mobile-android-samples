@@ -96,6 +96,8 @@ val OPERATION_TYPE = OperationType.ONBOARDING
 
 > IMPORTANTE: el `bundleId` de la aplicación debe coincidir con el solicitado en la licencia.
 
+> **IMPORTANTE:** La inicialización es obligatoria. Si `initSdk` falla, el SDK no se puede usar y ninguna operación funcionará. Si devuelve `SdkResult.Error`, vuelve a llamar a `initSdk` y no llames a `newOperation` hasta que devuelva `SdkResult.Success`.
+
 ## Ejecutar la demo
 
 1. En `build.gradle`, rellena `applicationId` con el id de la aplicación para la que se ha solicitado la licencia.
