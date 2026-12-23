@@ -1,207 +1,80 @@
-# DEMO PHINGERS
+# DemoPhingers · Captura de huellas
 
+[English version](README.md) · [Todas las demos](../README_es.md)
 
-## 1. Introducción
+![SDK 4.0.0](https://img.shields.io/badge/Facephi_SDK-4.0.0-3167FC) ![minSdk 24](https://img.shields.io/badge/minSdk-24-0F8837) ![compileSdk 36](https://img.shields.io/badge/compileSdk-36-0F8837)
 
-En esta demo se puede realizar un proceso de onboarding utilizando el SDK de Facephi.
-Los componentes utilizados son:
+Captura las huellas con la cámara, sin contacto.
 
-- Core
-- Sdk
-- Phingers
-
-
-## 2. Detalle de la aplicación demo
-
-### 2.1 Dependencias
-
-Se deberá incluir en el fichero settings.gradle, normalmente tras mavenCentral(), el siguiente código para descargar las librerías de Facephi:
-
-```
-maven {
-   Properties props = new Properties()
-   def propsFile = new File('local.properties')
-   if(propsFile.exists()){
-       props.load(new FileInputStream(propsFile))
-   }
-   name = "external"
-   url = uri("https://facephicorp.jfrog.io/artifactory/maven-pro-fphi")
-   credentials {
-        username = props["artifactory.user"] 
-        password = props["artifactory.token"] 
-    }
-}
-
+```mermaid
+flowchart LR
+    A["Abrir la app<br/>initSdk"] --> B["Crear<br/>newOperation"] --> C["Phingers"] --> D["Resultado y logs<br/>en pantalla"]
 ```
 
-Los usuarios deben ser facilitados por Facephi e incluidos en el local.properties:
+## Ponla en marcha
 
-```
-artifactory.user=TUS_CREDENCIALES_USER
-artifactory.token=TUS_CREDENCIALES_TOKEN
-```
+|  | Fichero | Qué poner |
+| --- | --- | --- |
+| 1 | `local.properties` | `artifactory.user` y `artifactory.token`, facilitados por Facephi |
+| 2 | `app/build.gradle.kts` | `applicationId`: el de la aplicación para la que se emitió la licencia |
+| 3 | `SdkData.kt` | Licencia online: `apiKey`. Licencia offline: `LICENSE` y `LICENSE_ONLINE = false` |
 
-Las dependencias de las librerías se podrán importar directamente en el gradle:
+Después, ejecuta la configuración `app` en un dispositivo. Pulsa **Crear** para crear la operación y después lanza el componente.
 
-```
-    implementation (libs.facephi.sdk)
-    implementation (libs.facephi.phingers)
+**Licencia v4 con:** `com.facephi.phingers_component`, además de los [componentes comunes](../README_es.md#licencia).
 
-```
+> [!IMPORTANT]
+> Copia en tu proyecto la regla `pickFirsts` de `libc++_shared.so` de `app/build.gradle.kts`.
 
+## Úsalo en tu app
 
-### 2.2 Uso del SDK
-
-Documentación del SDK:
-
-https://docs.facephi.com/sdks/sdk-mobile/android-sdk
-
-#### 2.2.1 Inicialización del SDK
-
-El SDK se utilizará a través del objeto [SDKController]. Este objeto necesita inicializarse una única vez. 
-1. Se decide si la licencia se incluirá a través de un String o con un servicio de licenciamiento remoto.
-2. Se activa el modo Debug si se quieren depurar los logs internos (IMPORTANTE: Sólo en desarrollo).
-3. Si la inicialización devuelve un STATUS_OK el controlador del SDK estará listo para su uso.
-4. Si `initSdk` falla, hay que volver a llamarlo antes de `newOperation`; si no, `newOperation` devuelve `MIDAPI_NOT_ACTIVE`.
-
-```
-viewModelScope.launch {
-    SDKController.enableDebugMode()
-    val sdkConfig = SdkData.getInitConfiguration(sdkApplication)
-    when (val result = SDKController.initSdk(sdkConfig)) {
-        is SdkResult.Success -> log("INIT SDK OK")
-        is SdkResult.Error -> log("INIT SDK ERROR: ${result.error}")
-    }
-}
-        
+```kotlin
+implementation("com.facephi.androidsdk:sdk:4.0.0")
+implementation("com.facephi.androidsdk:phingers_tf_component:4.0.0")
 ```
 
-
-La clase **SdkData** almacena todos los datos necesarios en el SDK. (Apartado 2.2.5)
-
-
-#### 2.2.2 Creación de una operación
-
-Antes de lanzar los componentes hay que crear una operación con la función [SDKController.newOperation]. La operación se crea a través de MIDAPI, por lo que la licencia debe incluir los componentes `com.facephi.midapi_component` y `com.facephi.encryption_component`. Sin MIDAPI devuelve `MIDAPI_NOT_ACTIVE`.
-
-Tiene 3 parámetros de entrada, todos opcionales:
-
-1. encryptionKey: Llave de cifrado de la operación. Obligatoria en modo integrador; en modo síncrono la genera MIDAPI
-2. operationId: Id de la operación. Obligatorio en modo integrador; en modo síncrono lo genera MIDAPI
-3. merchantReference: Referencia propia del cliente para la operación
-
-El modo de la licencia se puede consultar con `SDKController.getMidapiMode()` tras inicializar el SDK.
-
-En esta demo el proceso se realiza en un botón del Fragment:
-
-```
-viewModelScope.launch {
-    val result = SDKController.newOperation(
-        encryptionKey = SdkData.ENCRYPTION_KEY,
-        operationId = SdkData.OPERATION_ID,
-        merchantReference = SdkData.MERCHANT_REFERENCE,
+```kotlin
+val result = SDKController.launch(
+    PhingersTFController(
+        PhingersConfigurationData(
+            reticleOrientation = ReticleOrientation.LEFT,
+            fingerFilter = FingerFilter.SLAP,
+            useLiveness = true,
+        )
     )
-    when (result) {
-        is SdkResult.Success -> log("NEW OPERATION: OK")
-        is SdkResult.Error -> log("NEW OPERATION: Error - ${result.error.name}")
-    }
+)
+
+when (result) {
+    is SdkResult.Success -> result.data.fingers
+    is SdkResult.Error -> Log.e("APP", "${result.error.code} ${result.error.reason}")
 }
 ```
 
+Inicialización y operación: [cómo funciona el SDK](../README_es.md#cómo-funciona-el-sdk).
 
-#### 2.2.3 Lanzamiento de la captura de huella
+## Qué obtienes
 
-En esta demo el proceso se realiza en un botón:
+| Campo | Contenido |
+| --- | --- |
+| `fingers` | Un elemento por dedo, con su imagen, su plantilla y `tokenDisplayImage` (cifrada, `AssetData`) |
+| `slapImages` | Imágenes de la mano completa |
+| `livenessScore` | Puntuación de la prueba de vida |
 
-```
-viewModelScope.launch {
-    val data = PhingersConfigurationData(
-        showTutorial = showTutorial,
-        reticleOrientation = captureOrientation
-    )
-    when (val result =
-        SDKController.launch(PhingersController(data))) {
-        is SdkResult.Success -> {
-            log("PHINGERS: OK")
-        }
-        is SdkResult.Error -> log("PHINGERS Error - ${result.error.name}")
-    }
-}
-```
+## Opciones en pantalla
 
+| Opción | Campo del SDK | En la demo |
+| --- | --- | --- |
+| Ayuda previa y diagnóstico | `showPreviousTip`, `showDiagnostic` | Activados |
+| Pantalla de selección de dedos | `showPreviousFingerSelector` | Desactivada |
+| Liveness | `useLiveness` | Activada |
+| Mano | `reticleOrientation`: `LEFT`, `RIGHT` | `LEFT` |
+| Dedos a capturar | `fingerFilter`: `SLAP`, uno a uno o un solo dedo | `SLAP` |
 
-#### 2.2.4 Cierre de sesión
+## Dónde mirar
 
-Cuando se finalice el uso del SDK se deberá cerrar sesión:
+| Fichero | Contenido |
+| --- | --- |
+| [`SdkData.kt`](app/src/main/java/com/facephi/demophingers/SdkData.kt) | Licencia y datos de la operación |
+| [`MainViewModel.kt`](app/src/main/java/com/facephi/demophingers/MainViewModel.kt) | Llamadas al SDK y resultados |
 
-```
-        SDKController.closeSession()
-```
-#### 2.2.5 Datos necesarios para el uso del SDK
-
-Para que la aplicación funcione correctamente se deberán rellenar los siguientes datos.
-
-En la clse SdkData:
-
-- Datos necesarios si se va a utilizar un servicio para obtener las licencias:
-
-```
-val environmentLicensingData: EnvironmentLicensingData = EnvironmentLicensingData(
-        apiKey = "....."
-    )
-```
-
-- String de la licencia si no se va a utilizar un servicio:
-```
-const val LICENSE = "...." 
-```
-
-- Datos de la operación (`OPERATION_ID` y `ENCRYPTION_KEY` solo son necesarios con una licencia MIDAPI en modo integrador; `MERCHANT_REFERENCE` es opcional):
-```
-val OPERATION_ID: String? = null
-val ENCRYPTION_KEY: String? = null
-val MERCHANT_REFERENCE: String? = null
-```
-
-- Si se quiere tener una configuración diferente hacer modificaciones en:
-```
-val phingersConfiguration = PhingersConfigurationData()
-
-```
-
-
-- IMPORTANTE: El bundleId de la aplicación debe coincidir con el que se ha solicitado en la licencia. En gradle:
-
-```
- defaultConfig {
-        applicationId "..."
-
-```
-
-### 2.3 Personalización
-
-Los ficheros para la personalización se encuentran en la parte de recursos: sdk_style
-Y los textos internos en el fichero de strings.
-
-### 2.4 Pasos para iniciar la demo
-
-Los pasos a seguir para iniciar la demo son:
-
-1. El el fichero build.gradle rellenar el campo applicationId con el id de la aplicación para la que se ha solicitado la licencia.
-
-2. En el fichero local.properties añadir los usuarios de artifactory facilitados por Facephi:
-   artifactory.user=user
-   artifactory.token=token
-   
-3. En el fichero SdkData añadir o los datos del servicio del que se va a obtener la licencia o la licencia en String:
-      val environmentLicensingData: EnvironmentLicensingData = EnvironmentLicensingData(
-         apiKey = "..."
-      )
-      
-      o
-      
-      const val LICENSE = ""
-      
-4. Dependiendo de cómo se haya añadido la licencia adaptar el valor de la variable:
-      const val LICENSE_ONLINE = false
-  
+¿Algo falla? Mira [solución de problemas](../README_es.md#solución-de-problemas). Referencia completa: [documentación del SDK](https://docs.facephi.com/sdks/sdk-mobile/android-sdk).

@@ -1,115 +1,88 @@
-# Demo NFC
+# DemoNFC · NFC chip reading
 
-Demo app to validate an onboarding flow using the Facephi SDK.
+[Versión en español](README_es.md) · [All demos](../README.md)
 
-## Overview
+![SDK 4.0.0](https://img.shields.io/badge/Facephi_SDK-4.0.0-3167FC) ![minSdk 24](https://img.shields.io/badge/minSdk-24-0F8837) ![compileSdk 36](https://img.shields.io/badge/compileSdk-36-0F8837)
 
-**Components**
-- Core
-- SDK
-- NFC
+Accept the terms and conditions, enter the document data and read its NFC chip.
 
-**What you can do**
-- Read the NFC chip using manually entered document data
-
-Since SDK 4.0.0, the SelphID result returns the OCR data only as a token (`tokenOcr`), so it can no longer be
-used in the app to start the NFC reading. That is why this demo asks for the data manually. NFC also accepts an
-optional `maxAttempts` for retries after a timeout.
-
-## App flow
-
-1. **Terms and conditions**: a screen shows the terms of use. You must scroll to the end to enable the **Accept** button and proceed.
-2. **Main screen**: allows manually entering the required data (support number, birth date and expiration date) to read the NFC chip.
-
-## Setup
-
-### Maven repository
-
-Add this to `settings.gradle` (usually after `mavenCentral()`):
-
-```
-maven {
-   Properties props = new Properties()
-   def propsFile = new File('local.properties')
-   if(propsFile.exists()){
-       props.load(new FileInputStream(propsFile))
-   }
-   name = "external"
-   url = uri("https://facephicorp.jfrog.io/artifactory/maven-pro-fphi")
-   credentials {
-        username = props["artifactory.user"] 
-        password = props["artifactory.token"] 
-    }
-}
+```mermaid
+flowchart LR
+    A["Open the app<br/>initSdk + newOperation"] --> B["Accept terms"] --> C["Enter document data"] --> D["Read chip"] --> E["Result and logs<br/>on screen"]
 ```
 
-Add credentials in `local.properties`:
+## Run it
 
-```
-artifactory.user=TUS_CREDENCIALES_USER
-artifactory.token=TUS_CREDENCIALES_TOKEN
-```
+|  | File | What to set |
+| --- | --- | --- |
+| 1 | `local.properties` | `artifactory.user` and `artifactory.token`, provided by Facephi |
+| 2 | `app/build.gradle.kts` | `applicationId`: the one your license was issued for |
+| 3 | `SdkData.kt` | Online license: `apiKey`. Offline license: `LICENSE` and `LICENSE_ONLINE = false` |
 
-### Gradle dependencies
+Then run the `app` configuration on a device. The SDK starts and creates the operation when the app opens.
 
-```
-implementation (libs.facephi.sdk)
-implementation (libs.facephi.nfc){
-    exclude group : "org.bouncycastle", module : "bcprov-jdk15on"
-    exclude group : "org.bouncycastle", module : "jetified-bcprov-jdk15on-1.68"
-}
-```
+**License v4 with:** `com.facephi.nfc_component`, plus the [common components](../README.md#license).
 
-For the NFC component add:
+> [!IMPORTANT]
+> - You need a **physical device with NFC** and a document with a chip.
+> - The number and the dates are the key to the chip: if they do not match the document, the reading fails.
+> - Copy the `bouncycastle` exclusions and the `pickFirsts` rule from `app/build.gradle.kts` to your project.
 
-```
-packaging {
-    resources {
-        pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
-    }
-}
+## Use it in your app
+
+```kotlin
+implementation("com.facephi.androidsdk:sdk:4.0.0")
+implementation("com.facephi.androidsdk:nfc_component:4.0.0")
+implementation("com.facephi.androidsdk:terms_conditions_component:4.0.0")
 ```
 
-## SDK configuration
-
-The `SdkData` class stores all the necessary data.
-
-**License via service**
-```
-val environmentLicensingData: EnvironmentLicensingData = EnvironmentLicensingData(
-    apiKey = "....."
+```kotlin
+val result = SDKController.launch(
+    NfcController(
+        componentData = NfcConfigurationData(
+            documentNumber = documentNumber,
+            birthDate = "01/01/1990",      // dd/MM/yyyy
+            expirationDate = "01/01/2030", // dd/MM/yyyy
+        ),
+        state = { state -> Log.d("APP", state.name) },
+    )
 )
+
+when (result) {
+    is SdkResult.Success -> result.data.nfcPersonalInformation
+    is SdkResult.Error -> Log.e("APP", "${result.error.code} ${result.error.reason}")
+}
 ```
 
-**License as String**
-```
-const val LICENSE = "...." 
-```
+Initialization and operation: [how the SDK works](../README.md#how-the-sdk-works).
 
-**Operation data**
+## What you get
 
-The license must include `com.facephi.midapi_component` and `com.facephi.encryption_component`.
-`OPERATION_ID` and `ENCRYPTION_KEY` are only needed in integrator mode; `MERCHANT_REFERENCE` is optional.
-```
-val OPERATION_ID: String? = null
-val ENCRYPTION_KEY: String? = null
-val MERCHANT_REFERENCE: String? = null
-```
+| Field | Content |
+| --- | --- |
+| `nfcPersonalInformation` | Personal data |
+| `nfcDocumentInformation` | Document data |
+| `nfcImages` | Face and signature |
+| `nfcValidations` | Chip security checks |
+| `tokenOcr` | Document data, encrypted (`AssetData`) |
 
-If `initSdk` fails, call it again before `newOperation`; otherwise `newOperation` returns `MIDAPI_NOT_ACTIVE`.
+Every `token…` field is an `AssetData`: see [encrypted results](../README.md#encrypted-results).
 
-> IMPORTANT: the `bundleId` of the application must match the one requested in the license.
+## Options on screen
 
-## Run the demo
+| Option | SDK field | In the demo |
+| --- | --- | --- |
+| Document type | `documentType`: `ID_CARD`, `PASSPORT`, `FOREIGN_CARD` | `ID_CARD` |
+| Previous tip, tutorial, diagnostic | `showPreviousTip`, `showTutorial`, `showDiagnostic` | On |
+| Extract face and signature | `extractFacialImage`, `extractSignatureImage` | On |
+| Progress view | `readingProgressStyle`: `DOTS`, `PERCENTAGE` | `DOTS` |
+| Max attempts | `maxAttempts` (`0` = ∞) | `3` |
 
-1. In `build.gradle`, set `applicationId` to the app id requested in the license.
-2. In `local.properties`, add the artifactory users provided by Facephi:
-   `artifactory.user=user`  
-   `artifactory.token=token`
-3. In `SdkData`, add either licensing service data or a license String.
-4. Depending on how the license was added, set:
-   `const val LICENSE_ONLINE = false`
+## Where to look
 
-## Links
+| File | Content |
+| --- | --- |
+| [`SdkData.kt`](app/src/main/java/com/facephi/demonfc/SdkData.kt) | License and operation data |
+| [`MainViewModel.kt`](app/src/main/java/com/facephi/demonfc/MainViewModel.kt) | Calls to the SDK and results |
 
-- SDK docs: https://docs.facephi.com/sdks/sdk-mobile/android-sdk
+Something fails? Check [troubleshooting](../README.md#troubleshooting). Full reference: [SDK documentation](https://docs.facephi.com/sdks/sdk-mobile/android-sdk).

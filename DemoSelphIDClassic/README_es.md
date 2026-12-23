@@ -6,7 +6,6 @@
 En esta demo se puede realizar un proceso de onboarding utilizando el SDK de Facephi.
 Los componentes utilizados son:
 
-- Core
 - Sdk
 - SelphID
 

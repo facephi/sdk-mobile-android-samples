@@ -1,280 +1,98 @@
-# DEMO CLASSIC ONBOARDING
+# DemoOnboardingFileUploader · Onboarding + file upload
 
+[Versión en español](README_es.md) · [All demos](../README.md)
 
-## 1. Introduction
+![SDK 4.0.0](https://img.shields.io/badge/Facephi_SDK-4.0.0-3167FC) ![minSdk 24](https://img.shields.io/badge/minSdk-24-0F8837) ![compileSdk 36](https://img.shields.io/badge/compileSdk-36-0F8837)
 
-In this demo you can carry out an onboarding process using the Facephi SDK.
-The components used are:
+Full onboarding: face, document, extra files (camera or gallery) and screen recording.
 
-- Core
-- Sdk
-- Selphi
-- SelphID
-- Capture (file uploader)
-- VideoRecording
-
-## 2. Demo App Detail
-
-### 2.1 Dependencies
-
-The following code must be included in the settings.gradle file, normally after mavenCentral(), to download the Facephi libraries:
-
-```
- var user = System.getenv("USERNAME_ARTIFACTORY")
-    var token = System.getenv("TOKEN_ARTIFACTORY")
-    if (user.isNullOrEmpty() || token.isNullOrEmpty()) {
-        val properties = File(rootDir, "local.properties").inputStream().use {
-            java.util.Properties().apply { load(it) }
-        }
-        user = properties.getValue("artifactory.user") as String
-        token = properties.getValue("artifactory.token") as String
-    }
-
-...
-
- maven {
-            url = uri("https://facephicorp.jfrog.io/artifactory/maven-pro-fphi")
-            credentials {
-                username = user
-                password = token
-            }
-        }
-
-
+```mermaid
+flowchart LR
+    A["Open the app<br/>initSdk"] --> B["Create<br/>newOperation"] --> C["Start recording"] --> D["Selphi"] --> E["SelphID"] --> F["FileUploader"] --> G["Stop recording"] --> H["Result and logs<br/>on screen"]
 ```
 
-Users must be provided by Facephi and included in the local.properties:
+## Run it
 
+|  | File | What to set |
+| --- | --- | --- |
+| 1 | `local.properties` | `artifactory.user` and `artifactory.token`, provided by Facephi |
+| 2 | `app/build.gradle.kts` | `applicationId`: the one your license was issued for |
+| 3 | `SdkData.kt` | Online license: `apiKey`. Offline license: `LICENSE` and `LICENSE_ONLINE = false` |
+
+Then run the `app` configuration on a device. Tap **Create** to start the operation. Start the recording, launch the other components and stop the recording at the end.
+
+**License v4 with:** `com.facephi.selphi_component`, `com.facephi.selphid_component`, `com.facephi.capture_component`, `com.facephi.video_recording_component`, plus the [common components](../README.md#license).
+
+> [!IMPORTANT]
+> - The video component needs the JitPack repository. It is already in `settings.gradle.kts`: copy it to your project too.
+> - SelphID also needs `consumedBySDK = true` in the license. Without it, it returns `SPD_302`.
+
+## Use it in your app
+
+```kotlin
+implementation("com.facephi.androidsdk:sdk:4.0.0")
+implementation("com.facephi.androidsdk:selphi_component:4.0.0")
+implementation("com.facephi.androidsdk:selphid_component:4.0.0")
+implementation("com.facephi.selphid.extractorv3:extractorv3:1.6.5")
+implementation("com.facephi.selphid.extractorv1:extractorv1:1.6.1")
+implementation("com.facephi.androidsdk:capture_component:4.0.0")
+implementation("com.facephi.androidsdk:video_recording_component:4.0.0")
 ```
-artifactory.user=TUS_CREDENCIALES_USER
-artifactory.token=TUS_CREDENCIALES_TOKEN
-```
 
-Since SDK 4.0.0, VideoRecording pulls a transitive dependency that is only published on JitPack, so this repository must also be added next to the Facephi one:
+Selphi and SelphID are launched as in [DemoOnboarding](../DemoOnboarding/README.md).
 
-```
-maven { url = uri("https://jitpack.io") }
-```
+**FileUploader**
 
-The library dependencies can be imported directly into gradle (from libs):
-
-```
-    implementation (libs.facephi.sdk)
-    implementation (libs.facephi.selphid)
-    implementation (libs.facephi.selphi)
-    implementation (libs.facephi.capture)
-    implementation (libs.facephi.videorecording)
-
-    // SelphID needs a list of document extractors (the SDK ships them as separate artifacts)
-    implementation (libs.facephi.selphid.extractorv1)
-    implementation (libs.facephi.selphid.extractorv3)
-
-```
-
-
-### 2.2 Using the SDK
-
-The SDK documentation:
-
-https://docs.facephi.com/sdks/sdk-mobile/android-sdk
-
-#### 2.2.1 SDK Initialization
-
-The SDK will be used through the [SDKController] object. This object needs to be initialized only once.
-1. It is decided whether the license will be included through a String or with a remote licensing service.
-2. Debug mode is activated if you want to debug the internal logs (IMPORTANT: Only in development).
-3. If the initialization returns a STATUS_OK the SDK driver will be ready for use.
-4. If `initSdk` fails, call it again before `newOperation`; otherwise `newOperation` returns `MIDAPI_NOT_ACTIVE`.
-
-```
-viewModelScope.launch {
-    SDKController.enableDebugMode()
-
-    val sdkConfig = SdkData.getInitConfiguration(sdkApplication)
-    when (val result = SDKController.initSdk(sdkConfig)) {
-         is SdkResult.Success -> log("INIT SDK OK")
-         is SdkResult.Error -> log("INIT SDK ERROR: ${result.error}")
-    }
-}
-        
-```
- 
-The **SdkData** class stores all the necessary data in the SDK. (Section 2.2.8)
-
-
-#### 2.2.2 Creating an operation
-
-Before launching the components, an operation must be created with the function [SDKController.newOperation]. The operation is created through MIDAPI, so the license must include the `com.facephi.midapi_component` and `com.facephi.encryption_component` components. Without MIDAPI it returns `MIDAPI_NOT_ACTIVE`.
-
-It has 3 input parameters, all of them optional:
-
-1. encryptionKey: Encryption key of the operation. Required in integrator mode; in synchronous mode MIDAPI generates it
-2. operationId: Operation ID. Required in integrator mode; in synchronous mode MIDAPI generates it
-3. merchantReference: Your own reference for the operation
-
-The license mode can be checked with `SDKController.getMidapiMode()` after initializing the SDK.
-
-In this demo the process is carried out in a Fragment button:
-
-```
-viewModelScope.launch {
-    val result = SDKController.newOperation(
-        encryptionKey = SdkData.ENCRYPTION_KEY,
-        operationId = SdkData.OPERATION_ID,
-        merchantReference = SdkData.MERCHANT_REFERENCE,
+```kotlin
+val result = SDKController.launch(
+    FileUploaderController(
+        FileUploaderConfigurationData(allowGallery = true, maxScannedDocs = 2)
     )
-    when (result) {
-        is SdkResult.Success -> log("NEW OPERATION: OK")
-        is SdkResult.Error -> log("NEW OPERATION: Error - ${result.error.name}")
-    }
+)
+
+when (result) {
+    is SdkResult.Success -> result.data.capturedDocumentList
+    is SdkResult.Error -> Log.e("APP", "${result.error.code} ${result.error.reason}")
 }
 ```
 
+**VideoRecording**
 
-#### 2.2.3 Face capture
+```kotlin
+// Start
+SDKController.launch(VideoRecordingController(VideoRecordingConfigurationData()))
 
-Facial capture is done through Selfi.
-In this demo the process is carried out in a Fragment button:
-
-```
-viewModelScope.launch {
-    when (val result =
-        SDKController.launch(SelphiController(SdkData.getSelphiConfiguration(...)))) {
-        is SdkResult.Success -> {
-            log("Selphi: OK")
-        }
-        is SdkResult.Error -> log("Selphi: Error - ${result.error.name}")
-    }
-}
-```
-
-#### 2.2.4 Document Capture
-
-Document capture is done through SelphID. Since SDK 4.0.0, `SelphIDController` also needs the list of
-document extractors to use (`SdkData.selphIdExtractors`).
-In this demo the process is carried out in a Fragment button:
-
-```
-viewModelScope.launch {
-    when (val result =
-        SDKController.launch(
-            SelphIDController(
-                componentData = SdkData.getSelphIDConfiguration(...),
-                extractors = SdkData.selphIdExtractors,
-            )
-        )) {
-        is SdkResult.Success -> {
-            log("SelphID: OK")
-        }
-        is SdkResult.Error -> log("SelphID: Error - ${result.error.name}")
-    }
-}
-```
-
-#### 2.2.5 Document upload
-
-Document upload (gallery or document scan) is done through the Capture component's `FileUploaderController`:
-
-```
-viewModelScope.launch {
-    when (val result =
-        SDKController.launch(FileUploaderController(SdkData.getFileUploaderDConfiguration(...)))) {
-        is SdkResult.Success -> log("FileUploader: OK - ${result.data.capturedDocumentList.size} files")
-        is SdkResult.Error -> log("FileUploader: Error - ${result.error.name}")
-    }
-}
-```
-
-#### 2.2.6 Video recording
-
-Screen recording is started and stopped through VideoRecording's `VideoRecordingController` and `StopVideoRecordingController`:
-
-```
-viewModelScope.launch {
-    when (val result = SDKController.launch(VideoRecordingController(SdkData.getVideoRecording()))) {
-        is SdkResult.Success -> log("VideoRecording: OK")
-        is SdkResult.Error -> log("VideoRecording: Error - ${result.error.name}")
-    }
-}
-
-// Later, to stop the recording:
+// Stop
 SDKController.launch(StopVideoRecordingController())
 ```
 
-#### 2.2.7 Log out
+Initialization and operation: [how the SDK works](../README.md#how-the-sdk-works).
 
-When you finish using the SDK, you must log out:
+## What you get
 
-```
-SDKController.closeSession()
-```
-#### 2.2.8 Data necessary for the use of the SDK
+**FileUploader: `capturedDocumentList`**
 
-For the application to work correctly, the following information must be filled out.
+| Field | Content |
+| --- | --- |
+| `mimeType` | File type |
+| `source` | `CAMERA` or `GALLERY` |
+| `tokenFile` | Encrypted file (`AssetData`) |
 
-In the SdkData class:
+Every `token…` field is an `AssetData`: see [encrypted results](../README.md#encrypted-results).
 
-- Necessary data if a service is going to be used to obtain licenses:
+## Options on screen
 
-```
-val environmentLicensingData: EnvironmentLicensingData = EnvironmentLicensingData(
-        apiKey = "....."
-    )
-```
+| Option | SDK field | In the demo |
+| --- | --- | --- |
+| Previous tip, diagnostic | `showPreviousTip`, `showDiagnostic` | On |
+| Allow gallery | `allowGallery` | On |
+| Documents to capture | `maxScannedDocs` | `2` |
 
-- License string if a service is not going to be used:
-```
-const val LICENSE = "...." 
-```
+## Where to look
 
-- Operation data (`OPERATION_ID` and `ENCRYPTION_KEY` are only needed with a MIDAPI license in integrator mode; `MERCHANT_REFERENCE` is optional):
-```
-val OPERATION_ID: String? = null
-val ENCRYPTION_KEY: String? = null
-val MERCHANT_REFERENCE: String? = null
-```
+| File | Content |
+| --- | --- |
+| [`SdkData.kt`](app/src/main/java/com/facephi/onboarding/SdkData.kt) | License and operation data |
+| [`MainViewModel.kt`](app/src/main/java/com/facephi/onboarding/MainViewModel.kt) | Calls to the SDK and results |
 
-- Since SDK 4.0.0, `SelphiConfigurationData` and `SelphIDConfigurationData` are grouped in blocks
-  (`uiConfiguration`/`extractionConfiguration` for Selphi, `uiConfiguration`/`extractionConfiguration`/`extractorSelectionConfiguration`
-  for SelphID) instead of a flat list of fields. Neither uses a resources ZIP anymore: visual
-  customization is done through the SDK's general personalization system.
-- SelphID also needs the list of `DocumentExtractor` implementations to use, passed to the controller
-  as `extractors`. This demo uses `selphid.extractorv1` and `selphid.extractorv3` (`SdkData.selphIdExtractors`),
-  matching the SDK's default vendor priority.
-- Selphi and SelphID results no longer include unencrypted images: the captures are returned only as MIDAPI
-  tokens (`AssetData`), in fields such as `tokenBestImage` or `tokenImages`. The demo logs which ones were received.
-- `FileUploaderData` no longer includes the file content: each file is returned as a token in `tokenFile`, with its `mimeType`.
-
-- In the case of using the verification services (liveness and matching), the call to the service must be entered
-
-- IMPORTANT: The bundleId of the application must match the one requested in the license
-
-### 2.3 Verification services
-
-If the client has access to the verification service, they can use Liveness and MatchingFacial. To do this, it will be necessary to have previously done facial and document recognition.
-
-
-### 2.4 Steps to start the demo
-
-The steps to follow to start the demo are:
-
-1. In the build.gradle file, fill in the applicationId field with the id of the application for which the license has been requested.
-
-2. In the local.properties file add the artifactory users provided by Facephi:
-   artifactory.user=user
-   artifactory.token=token
-
-3. In the SdkData file add either the data of the service from which the license is to be obtained or the license in String:
-      val environmentLicensingData: EnvironmentLicensingData = EnvironmentLicensingData(
-         apiKey = "..."
-      )
-      
-      o
-      
-      const val LICENSE = ""
-
-4. Depending on how the license was added, adapt the value of the variable:
-   const val LICENSE_ONLINE = false
-
-   And verify that the POSTs of the repository are correct.
-
+Something fails? Check [troubleshooting](../README.md#troubleshooting). Full reference: [SDK documentation](https://docs.facephi.com/sdks/sdk-mobile/android-sdk).
